@@ -6,11 +6,18 @@
 // state for the UI, resolves the display profile through the DPoP-bound
 // session fetch, and exposes authedFetch for app data calls.
 //
-// Development: loopback client (metadata pinned to the root path, so the
-// authorization redirect always comes back to "/"). Production will need
+// Development: loopback client (metadata pinned to the root path — the
+// ATProto loopback client_id spec allows no other path, so the
+// authorization redirect always comes back to "/"; the home page then
+// forwards signed-in users to /games). Production will need
 // real hosted client metadata instead.
 
-import { type AccountAgent, getBlobCidString, xrpc } from '@atproto/lex';
+import {
+	type AccountAgent,
+	Client,
+	getBlobCidString,
+	xrpc,
+} from '@atproto/lex';
 import {
 	atprotoLoopbackClientMetadata,
 	BrowserOAuthClient,
@@ -36,16 +43,33 @@ export type SessionStatus = 'loading' | 'loggedOut' | 'loggedIn';
 const HANDLE_RESOLVER = 'https://bsky.social';
 const CALLBACK_PATH = '/';
 
+// OAuth scope: read and write our records in the user's gamestack spaces,
+// plus manage=create so the app can create the `personal` space on first
+// login (see src/lib/gamestack/space.svelte.ts).
+const SPACE_SCOPE =
+	'atproto space:dev.zicklag.gamestack.space?authority=self&manage=create ' +
+	// Game images are uploaded through com.atproto.repo.uploadBlob
+	// (see src/lib/gamestack/blob.ts), which asserts a blob:<mime> grant
+	// based on the uploaded file's Content-Type.
+	'blob:image/*';
+
 // development loopback client: client_id built from this origin, metadata
 // object expanded to the spec's hardcoded loopback shape; the redirect is
-// pinned to the root path so any page can start and complete the flow
+// pinned to the root path (loopback client_id allows no other), and the
+// home page forwards signed-in users to /games
 const LOOPBACK_CLIENT_METADATA = (): OAuthClientMetadataInput => {
 	const clientId = buildLoopbackClientId({
 		hostname: window.location.hostname,
 		port: window.location.port,
 		pathname: CALLBACK_PATH,
 	});
-	return atprotoLoopbackClientMetadata(clientId);
+	// The PDS resolves loopback clients by re-deriving their metadata from
+	// the client_id alone (see @atproto/oauth-provider ClientManager +
+	// loopbackMetadata), so the scope has to be declared inside the
+	// client_id itself — overriding `scope` on the metadata object is not
+	// seen by the authorization server.
+	const scopedClientId = `${clientId}&scope=${encodeURIComponent(SPACE_SCOPE)}`;
+	return atprotoLoopbackClientMetadata(scopedClientId);
 };
 
 class SessionStore {
@@ -83,7 +107,7 @@ class SessionStore {
 	async startLogin(handleInput: string) {
 		const handle = handleInput.trim();
 		if (!handle) throw new Error('Enter your Bluesky handle');
-		await this.#clientInstance().signIn(handle);
+		await this.#clientInstance().signIn(handle, { scope: SPACE_SCOPE });
 	}
 
 	/** Sign out: drop the UI session immediately, then revoke best-effort. */
@@ -194,6 +218,18 @@ class SessionStore {
 			did: s.did,
 			fetchHandler: (path, init) => s.fetchHandler(path, init),
 		};
+	}
+
+	/** A fresh `Client` (an authenticated `AccountAgent`) for app data
+	 * calls: space writes, record CRUD, blob upload. Construct per use; the
+	 * underlying OAuth session is shared and holds the live tokens. */
+	client(): Client {
+		const s = this.#session;
+		if (!s) throw new Error('Not signed in');
+		return new Client({
+			did: s.did,
+			fetchHandler: (path, init) => s.fetchHandler(path, init),
+		});
 	}
 }
 

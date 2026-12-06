@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "dev.zicklag.gamestack.scheduler.tsFsrsV6.card",
+  "defs": {
+    "card": {
+      "type": "object",
+      "description": "Serialized ts-fsrs v6 card state with FSRS-7, written by the scheduler and parsed back by it. The ts-fsrs card is treated as a black box: its internals include non-integer floats unsupported by lexicon primitives, so the whole card is stored as a JSON string, with the $type NSID marking the shape. Committed as schedulerData on a dev.zicklag.gamestack.game record; derived by replaying the game's play log, never authoritative on its own.",
+      "required": ["data"],
+      "properties": {
+        "data": {
+          "type": "string",
+          "maxLength": 100000,
+          "description": "The ts-fsrs card object, JSON-encoded to a string (dates as ISO 8601). Parsed back only by the scheduler."
+        }
+      }
+    }
+  },
+  "$type": "com.atproto.lexicon.schema"
+}

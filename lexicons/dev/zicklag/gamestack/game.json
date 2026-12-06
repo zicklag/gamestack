@@ -1,0 +1,39 @@
+{
+  "lexicon": 1,
+  "id": "dev.zicklag.gamestack.game",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A board game in the user's gamestack library.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The name of the board game."
+          },
+          "image": {
+            "type": "blob",
+            "accept": ["image/*"],
+            "maxSize": 8388608,
+            "description": "Optional photo of the game (box art, shelf shot)."
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When the game should next be played to refresh the rules. Computed by the scheduler from the play log; absent for games that have never been played."
+          },
+          "schedulerData": {
+            "type": "union",
+            "description": "Scheduler state for this game, derived by replaying the game's play log. Union with an empty refs list: open to any $type, so alternative schedulers can be introduced without a lexicon break.",
+            "refs": []
+          }
+        }
+      }
+    }
+  },
+  "$type": "com.atproto.lexicon.schema"
+}

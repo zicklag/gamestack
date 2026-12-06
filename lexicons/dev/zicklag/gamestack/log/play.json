@@ -1,0 +1,34 @@
+{
+  "lexicon": 1,
+  "id": "dev.zicklag.gamestack.log.play",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A record of one play of a board game, and how well the rules were remembered.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["game", "playedAt", "rating"],
+        "properties": {
+          "game": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Strong at-uri reference to the dev.zicklag.gamestack.game record that was played."
+          },
+          "playedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When the game was played."
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "How well the rules were remembered, matching the ts-fsrs Rating enum: 1 = Again (forgot the rules), 2 = Hard, 3 = Good, 4 = Easy (knew them perfectly)."
+          }
+        }
+      }
+    }
+  },
+  "$type": "com.atproto.lexicon.schema"
+}

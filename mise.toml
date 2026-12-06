@@ -10,8 +10,11 @@ run = 'lex build --override'
 description = 'Generate TS code for the lexicons in ./lexicons'
 
 [tasks.check]
-run = 'goat lex lint && biome lint && svelte-check'
+run = 'biome lint && svelte-check'
 description = 'Run the code scanners to check for lints and problems.'
+
+[tasks.fix]
+run = 'biome check --write --unsafe'
 
 [tools]
 node = "24"

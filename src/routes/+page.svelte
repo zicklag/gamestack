@@ -1,6 +1,15 @@
 <script lang="ts">
+// Home page: the OAuth callback lands here (the ATProto loopback
+// client_id allows no other path), so signed-in visitors are forwarded
+// to /games; guests get the login link.
+
 import Spinner from '#lib/components/Spinner.svelte';
 import { session } from '#lib/session.svelte.ts';
+import { goto } from '$app/navigation';
+
+$effect(() => {
+	if (session.status === 'loggedIn') goto('/games');
+});
 </script>
 
 <div class="grid flex-1 place-items-center">
@@ -25,4 +34,3 @@ import { session } from '#lib/session.svelte.ts';
 	</div>
 	{/if}
 </div>
-

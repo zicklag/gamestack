@@ -5,3 +5,4 @@
 export * as describeRepo from "./repo/describeRepo.js";
 export * as listRecords from "./repo/listRecords.js";
 export * as strongRef from "./repo/strongRef.js";
+export * as uploadBlob from "./repo/uploadBlob.js";

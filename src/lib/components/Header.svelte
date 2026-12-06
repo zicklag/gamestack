@@ -13,6 +13,15 @@ import { goto } from '$app/navigation';
 	<a href="/" class="text-h6 font-semibold tracking-tight">gamestack</a>
 
 	<div class="flex items-center gap-3">
+		{#if session.status === 'loggedIn'}
+			<nav class="flex items-center gap-1" aria-label="Main">
+				<a href="/games" class="btn btn-sm preset-tonal">Home</a>
+				<a href="/log" class="btn btn-sm preset-tonal">Play log</a>
+			</nav>
+		{/if}
+	</div>
+
+	<div class="flex items-center gap-3">
 		{#if session.status === 'loading'}
 			<Spinner class="size-5 text-base-content/50" />
 		{:else if session.status === 'loggedOut'}
