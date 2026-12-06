@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+
+// Copied from the lex CLI with the proxy fix below because the lex cli now
+// uses ATProto's "save fetch" helper which makes a non-proxy-respecting
+// custom undici agent.
+
+import { buildCommand } from "@atproto/lex-builder/cli";
+import { installCommand, updateCommand } from "@atproto/lex-installer/cli";
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+
+// PROXY FIX: bypass @atproto-labs/fetch-node's SSRF dispatcher so
+// HTTPS_PROXY/NODE_USE_ENV_PROXY apply. globalThis.fetch in Node also honors
+// NODE_USE_ENV_PROXY for HTTP proxies.
+const proxyFetch = globalThis.fetch;
+
+void yargs(hideBin(process.argv))
+  .command(buildCommand)
+  .command(installCommand)
+  .command(updateCommand)
+  .middleware((argv) => {
+    if (argv.fetch === undefined) argv.fetch = proxyFetch;
+  })
+  .strict()
+  .strictCommands()
+  .demandCommand(1)
+  .parseAsync();
