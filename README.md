@@ -67,6 +67,14 @@ via `BASE_PATH`; internal links use `resolve()` from `$app/paths`.
 `build/404.html` is a copy of the SPA shell so deep links still boot the
 client router.
 
+`configure-pages` reports a custom-domain origin as `http://`, which the
+authorization server rejects for OAuth metadata (http URLs are loopback-only,
+and the browser is always on `https:`). Both the generator and the client
+canonicalize the origin to `https:` outside loopback
+(`normalizeOrigin` in `src/lib/oauth-metadata.js`), so the served document and
+the client_id the app requests always match; the generator refuses to write a
+document with any non-https URL instead of deploying one that fails login.
+
 OAuth scopes live in `src/lib/oauth-scopes.json` (source of truth). After the
 build, `scripts/generate-oauth-metadata.mjs` writes
 `build/oauth-client-metadata.json` — the document the authorization server
