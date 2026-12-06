@@ -11,7 +11,7 @@ import { resolve } from '$app/paths';
 <header
 	class="flex h-12 shrink-0 items-center justify-between border-b border-surface-200-800 px-4 select-none"
 >
-	<a href={resolve('')} class="text-h6 font-semibold tracking-tight">gamestack</a>
+	<a href={resolve('')} class="text-h6 font-semibold tracking-tight">Gamestack</a>
 
 	<div class="flex items-center gap-3">
 		{#if session.status === 'loggedIn'}

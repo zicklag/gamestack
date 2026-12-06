@@ -36,47 +36,7 @@ $effect(() => {
 });
 </script>
 
-{#if session.status === 'loggedOut'}
-	<div class="mx-auto w-full max-w-3xl px-4 py-16">
-		<h1 class="h2 mb-3">Remember the rules to every game on your shelf</h1>
-		<p class="mb-10 text-lg text-base-content/70">
-			gamestack keeps track of the board games you play and how well you remembered their
-			rules, then quietly reminds you which game could use a refresher &mdash; so the next
-			game night never starts with a rulebook argument.
-		</p>
-
-		<div class="mb-10 grid gap-4 sm:grid-cols-3">
-			<div class="card p-5">
-				<h2 class="h6 mb-1">1. Add your games</h2>
-				<p class="text-sm text-base-content/70">
-					Build your library: a name is all it takes, and an optional photo makes it
-					prettier.
-				</p>
-			</div>
-			<div class="card p-5">
-				<h2 class="h6 mb-1">2. Log each play</h2>
-				<p class="text-sm text-base-content/70">
-					After a game night, note how well the rules came back: forgot them, looked
-					them up, mostly remembered, or knew them all.
-				</p>
-			</div>
-			<div class="card p-5">
-				<h2 class="h6 mb-1">3. Get reminded</h2>
-				<p class="text-sm text-base-content/70">
-					A spaced-repetition schedule decides which game you should play next to keep
-					every set of rules fresh.
-				</p>
-			</div>
-		</div>
-
-		<p class="mb-8 text-base-content/70">
-			Games you play often will drift down the list; ones you leave on the shelf drift up.
-			The more honestly you log a play, the better the schedule fits your family.
-		</p>
-
-		<a href={resolve('login')} class="btn preset-filled-primary-500">Log in to get started</a>
-	</div>
-{:else if session.status === 'loading' || app.status === 'loading'}
+{#if session.status === 'loading' || app.status === 'loading'}
 	<div class="grid flex-1 place-items-center">
 		<Spinner class="size-8 text-base-content/50" />
 	</div>
