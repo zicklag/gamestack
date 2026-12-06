@@ -6,6 +6,7 @@ import RatingModal from '#lib/components/RatingModal.svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { app, type Rating } from '#lib/gamestack/app.svelte.ts';
 import { session } from '#lib/session.svelte.ts';
+import { resolve } from '$app/paths';
 
 let loggingGameUri = $state<string | null>(null);
 let logBusy = $state(false);
@@ -73,7 +74,7 @@ $effect(() => {
 			The more honestly you log a play, the better the schedule fits your family.
 		</p>
 
-		<a href="/login" class="btn preset-filled-primary-500">Log in to get started</a>
+		<a href={resolve('login')} class="btn preset-filled-primary-500">Log in to get started</a>
 	</div>
 {:else if session.status === 'loading' || app.status === 'loading'}
 	<div class="grid flex-1 place-items-center">
@@ -90,7 +91,7 @@ $effect(() => {
 		<section>
 			<div class="mb-3 flex items-center justify-between gap-2">
 				<h1 class="h4">Due games</h1>
-				<a href="/games/new" class="btn btn-sm preset-filled-primary-500">+ Add game</a>
+				<a href={resolve('games/new')} class="btn btn-sm preset-filled-primary-500">+ Add game</a>
 			</div>
 			{#if app.dueGames.length === 0}
 				<div class="card p-6 text-sm text-base-content/70">
@@ -102,7 +103,7 @@ $effect(() => {
 					{#each app.dueGames as game (game.rkey)}
 						<li class="flex items-center justify-between gap-3 py-3">
 							<a
-								href="/games/{game.rkey}"
+								href={resolve(`games/${game.rkey}`)}
 								class="flex min-w-0 items-center gap-3 hover:text-primary-500"
 							>
 								{#if app.gameImageUrls[game.rkey]}
@@ -145,7 +146,7 @@ $effect(() => {
 					{#each app.unplayedGames as game (game.rkey)}
 						<li class="flex items-center justify-between gap-2 py-2.5">
 							<a
-								href="/games/{game.rkey}"
+								href={resolve(`games/${game.rkey}`)}
 								class="flex min-w-0 items-center gap-3 hover:text-primary-500"
 							>
 								{#if app.gameImageUrls[game.rkey]}

@@ -5,18 +5,19 @@ import { Avatar } from '@skeletonlabs/skeleton-svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { session } from '#lib/session.svelte.ts';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 </script>
 
 <header
 	class="flex h-12 shrink-0 items-center justify-between border-b border-surface-200-800 px-4 select-none"
 >
-	<a href="/" class="text-h6 font-semibold tracking-tight">gamestack</a>
+	<a href={resolve('')} class="text-h6 font-semibold tracking-tight">gamestack</a>
 
 	<div class="flex items-center gap-3">
 		{#if session.status === 'loggedIn'}
 			<nav class="flex items-center gap-1" aria-label="Main">
-				<a href="/games" class="btn btn-sm preset-tonal">Home</a>
-				<a href="/log" class="btn btn-sm preset-tonal">Play log</a>
+				<a href={resolve('games')} class="btn btn-sm preset-tonal">Home</a>
+				<a href={resolve('log')} class="btn btn-sm preset-tonal">Play log</a>
 			</nav>
 		{/if}
 	</div>
@@ -28,7 +29,7 @@ import { goto } from '$app/navigation';
 			<button
 				type="button"
 				class="btn preset-filled-primary-500 btn-sm"
-				onclick={() => goto('/login')}
+				onclick={() => goto(resolve('login'))}
 			>
 				Log in
 			</button>

@@ -6,9 +6,10 @@
 import Spinner from '#lib/components/Spinner.svelte';
 import { session } from '#lib/session.svelte.ts';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
 $effect(() => {
-	if (session.status === 'loggedIn') goto('/games');
+	if (session.status === 'loggedIn') goto(resolve('games'));
 });
 </script>
 
@@ -26,7 +27,7 @@ $effect(() => {
 			{/if}
 		</p>
 		<a
-			href="/login"
+			href={resolve('login')}
 			class="btn preset-filled-primary-500 {session.status === 'loggedIn' ? 'hidden' : ''}"
 		>
 			Log in

@@ -12,6 +12,7 @@ import {
 } from '#lib/gamestack/app.svelte.ts';
 import { session } from '#lib/session.svelte.ts';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
 let { params }: { params: { rkey: string } } = $props();
 
@@ -73,7 +74,7 @@ async function removeGame() {
 	deleteBusy = true;
 	try {
 		await app.removeGame(game.rkey);
-		await goto('/games');
+		await goto(resolve('games'));
 	} finally {
 		deleteBusy = false;
 		confirmingDelete = false;
@@ -93,7 +94,7 @@ $effect(() => {
 	{:else if !game}
 		<div class="card p-6">
 			<p class="mb-4 text-base-content/70">This game is not in your library.</p>
-			<a href="/games" class="btn preset-tonal">Back to home</a>
+			<a href={resolve('games')} class="btn preset-tonal">Back to home</a>
 		</div>
 	{:else}
 		<div class="mb-4 flex items-start justify-between gap-4">
@@ -139,7 +140,7 @@ $effect(() => {
 
 		<div class="mb-6 flex items-center justify-between gap-2">
 			<h2 class="h5">Play history</h2>
-			<a href="/log" class="btn btn-sm preset-tonal">Full play log</a>
+			<a href={resolve('log')} class="btn btn-sm preset-tonal">Full play log</a>
 		</div>
 
 		{#if gamePlays.length === 0}

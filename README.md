@@ -54,3 +54,23 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Deployment
+
+Pushes to `main` build the SPA and deploy it to GitHub Pages at
+<https://zicklag.github.io/gamestack/> (`.github/workflows/deploy.yml`). Set
+the repository's Pages source to "GitHub Actions" once.
+
+The workflow reads the origin and base path from `actions/configure-pages`, so
+project sites, user sites, and custom domains all work. `paths.base` is set
+via `BASE_PATH`; internal links use `resolve()` from `$app/paths`.
+`build/404.html` is a copy of the SPA shell so deep links still boot the
+client router.
+
+OAuth scopes live in `src/lib/oauth-scopes.json` (source of truth). After the
+build, `scripts/generate-oauth-metadata.mjs` writes
+`build/oauth-client-metadata.json` — the document the authorization server
+fetches at the client_id URL — from that scope list and the deployment
+origin/base. The app builds the same metadata client-side
+(`src/lib/oauth-metadata.js`). Local dev keeps using the ATProto loopback
+client.

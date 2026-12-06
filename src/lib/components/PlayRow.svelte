@@ -13,6 +13,7 @@ import {
 	RATINGS,
 	type Rating,
 } from '#lib/gamestack/app.svelte.ts';
+import { resolve } from '$app/paths';
 
 let { play, showGame = true }: { play: PlayItem; showGame?: boolean } =
 	$props();
@@ -25,7 +26,7 @@ let editDate = $state('');
 let editRating = $state<Rating>(3);
 
 const gameName = $derived(app.gameNameOf(play.value.game));
-const gameHref = $derived(`/games/${app.gameRkeyOf(play.value.game)}`);
+const gameHref = $derived(resolve(`games/${app.gameRkeyOf(play.value.game)}`));
 
 function openEdit() {
 	editDate = dateInputValue(parseDateInput(play.value.playedAt));

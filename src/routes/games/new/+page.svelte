@@ -5,6 +5,7 @@
 import Spinner from '#lib/components/Spinner.svelte';
 import { app } from '#lib/gamestack/app.svelte.ts';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
 let name = $state('');
 let fileInput = $state<HTMLInputElement | null>(null);
@@ -29,7 +30,7 @@ async function submit(e: SubmitEvent) {
 	error = '';
 	try {
 		const rkey = await app.addGame({ name: name.trim(), imageFile });
-		if (rkey) goto(`/games/${rkey}`);
+		if (rkey) goto(resolve(`games/${rkey}`));
 	} catch {
 		error = app.error || 'Could not save the game';
 		busy = false;
@@ -74,7 +75,7 @@ async function submit(e: SubmitEvent) {
 		{/if}
 
 		<div class="flex justify-end gap-2">
-			<a href="/games" class="btn preset-tonal">Cancel</a>
+			<a href={resolve('games')} class="btn preset-tonal">Cancel</a>
 			<button type="submit" class="btn preset-filled-primary-500" disabled={busy || !name.trim()}>
 				{#if busy}<Spinner class="size-4" />{:else}Add game{/if}
 			</button>

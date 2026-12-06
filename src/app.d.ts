@@ -8,6 +8,9 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	// Injected by vite.config.ts: the deployment base path ('' or '/repo').
+	const __APP_BASE__: string;
 }
 
 export {};

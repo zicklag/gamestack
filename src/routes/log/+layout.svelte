@@ -5,11 +5,12 @@
 import Spinner from '#lib/components/Spinner.svelte';
 import { session } from '#lib/session.svelte.ts';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
 let { children }: { children?: import('svelte').Snippet } = $props();
 
 $effect(() => {
-	if (session.status === 'loggedOut') goto('/login');
+	if (session.status === 'loggedOut') goto(resolve('login'));
 });
 </script>
 

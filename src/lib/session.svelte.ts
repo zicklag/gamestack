@@ -6,11 +6,13 @@
 // state for the UI, resolves the display profile through the DPoP-bound
 // session fetch, and exposes authedFetch for app data calls.
 //
-// Development: loopback client (metadata pinned to the root path — the
-// ATProto loopback client_id spec allows no other path, so the
+// Development (loopback host): loopback client (metadata pinned to the root
+// path — the ATProto loopback client_id spec allows no other path, so the
 // authorization redirect always comes back to "/"; the home page then
-// forwards signed-in users to /games). Production will need
-// real hosted client metadata instead.
+// forwards signed-in users to /games). Anywhere else (GitHub Pages): a
+// discoverable client whose client_id is the metadata document generated
+// into the build at scripts/generate-oauth-metadata.mjs, from the same
+// builder and scope list used here.
 
 import {
 	type AccountAgent,
@@ -27,6 +29,8 @@ import {
 } from '@atproto/oauth-client-browser';
 import * as app from '#lexicons/app.js';
 import * as com from '#lexicons/com.js';
+import { buildClientMetadata } from '#lib/oauth-metadata.js';
+import scopes from '#lib/oauth-scopes.json';
 
 export interface Profile {
 	did: string;
@@ -43,15 +47,12 @@ export type SessionStatus = 'loading' | 'loggedOut' | 'loggedIn';
 const HANDLE_RESOLVER = 'https://bsky.social';
 const CALLBACK_PATH = '/';
 
-// OAuth scope: read and write our records in the user's gamestack spaces,
-// plus manage=create so the app can create the `personal` space on first
-// login (see src/lib/gamestack/space.svelte.ts).
-const SPACE_SCOPE =
-	'atproto space:dev.zicklag.gamestack.space?authority=self&manage=create ' +
-	// Game images are uploaded through com.atproto.repo.uploadBlob
-	// (see src/lib/gamestack/blob.ts), which asserts a blob:<mime> grant
-	// based on the uploaded file's Content-Type.
-	'blob:image/*';
+// OAuth scopes: src/lib/oauth-scopes.json is the source of truth, shared with
+// the deployed metadata generator. The space scope carries manage=create so
+// the app can create the `personal` space on first login (see
+// src/lib/gamestack/space.svelte.ts); blob:image/* covers uploads through
+// com.atproto.repo.uploadBlob (see src/lib/gamestack/blob.ts).
+const SPACE_SCOPE = scopes.join(' ');
 
 // development loopback client: client_id built from this origin, metadata
 // object expanded to the spec's hardcoded loopback shape; the redirect is
@@ -71,6 +72,19 @@ const LOOPBACK_CLIENT_METADATA = (): OAuthClientMetadataInput => {
 	const scopedClientId = `${clientId}&scope=${encodeURIComponent(SPACE_SCOPE)}`;
 	return atprotoLoopbackClientMetadata(scopedClientId);
 };
+
+// Hosted client: the authorization server fetches the client_id to read the
+// metadata document, generated into the build at base/oauth-client-metadata
+// .json from these same origin, base, and scopes. The redirect is the app
+// root, which is also the OAuth callback path (see CALLBACK_PATH).
+const HOSTED_CLIENT_METADATA = (): OAuthClientMetadataInput =>
+	buildClientMetadata({
+		origin: window.location.origin,
+		base: __APP_BASE__,
+		scopes,
+	});
+
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 class SessionStore {
 	#inited = false;
@@ -135,7 +149,9 @@ class SessionStore {
 		if (!this.#client) {
 			this.#client = new BrowserOAuthClient({
 				handleResolver: HANDLE_RESOLVER,
-				clientMetadata: LOOPBACK_CLIENT_METADATA(),
+				clientMetadata: LOOPBACK_HOSTS.includes(window.location.hostname)
+					? LOOPBACK_CLIENT_METADATA()
+					: HOSTED_CLIENT_METADATA(),
 				// session invalidation (revoked/expired refresh) -> UI out; the
 				// library also relays this across tabs on its own
 				onSessionDeleted: (sub) => {
